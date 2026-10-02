@@ -2,13 +2,14 @@
 
 예) python scripts/backtest.py                 # 합성 데이터
     python scripts/backtest.py --csv EURUSD_M5.csv
+    python scripts/backtest.py --symbol EURUSD      # data/EURUSD_{M5,M15,H1,H4}.csv
 """
 import argparse
 
 import numpy as np
 
 from rect_rl import MTFPipeline
-from rect_rl.data import frames_from_m5, load_csv, synthetic_m5
+from rect_rl.data import frames_from_m5, load_csv, load_frames, synthetic_m5
 from rect_rl.env import EnvConfig, ReactionEnv, rollout
 from rect_rl.types import Reaction
 
@@ -16,12 +17,16 @@ from rect_rl.types import Reaction
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--csv", help="M5 OHLCV CSV (MT5 내보내기 형식 지원)")
+    ap.add_argument("--symbol", help="data/{SYMBOL}_{TF}.csv 사용 (download_mt5.py 로 받은 데이터)")
+    ap.add_argument("--data-dir", default="data")
     ap.add_argument("--bars", type=int, default=20_000)
     ap.add_argument("--out", help="의사결정 로그 CSV 저장 경로")
     args = ap.parse_args()
 
-    m5 = load_csv(args.csv) if args.csv else synthetic_m5(args.bars)
-    frames = frames_from_m5(m5)
+    if args.symbol:
+        frames = load_frames(args.symbol, args.data_dir)
+    else:
+        frames = frames_from_m5(load_csv(args.csv) if args.csv else synthetic_m5(args.bars))
 
     log = MTFPipeline().run(frames)
     print("== reaction 분포 ==\n", log.reaction.value_counts().to_string())

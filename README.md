@@ -57,6 +57,18 @@ t, bias, decision = MTFPipeline().decide_latest(frames, position=0)
 print(bias.direction, bias.phase, decision.reaction, decision.reason, decision.stop, decision.target)
 ```
 
+## 실제 데이터 받기 (로컬 Windows + MT5 터미널)
+
+```bash
+git clone <repo> && cd Rect_rl && git checkout claude/youthful-sagan-6g1jir
+pip install -e .[mt5]
+python scripts/download_mt5.py --list EUR             # 브로커 심볼 이름 확인 (접미사 등)
+python scripts/download_mt5.py EURUSD --years 2 --push  # data/EURUSD_{M5,M15,H1,H4}.csv 저장 후 push
+python scripts/backtest.py --symbol EURUSD
+```
+
+긴 기간을 받으려면 MT5 터미널에서 도구 > 옵션 > 차트 > '차트의 최대 바 수'를 Unlimited로 바꿔 두세요.
+
 ## 강화학습 환경 (`rect_rl.env.ReactionEnv`)
 
 - **관측**: H4/H1 추세 피처, M15 setup 피처, M5 trigger 피처, 결합 바이어스/국면, 포지션, 평가손익

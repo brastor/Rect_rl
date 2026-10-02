@@ -60,6 +60,20 @@ def load_csv(path: str) -> pd.DataFrame:
     return df.set_index("time")[["open", "high", "low", "close", "volume"]].astype(float).sort_index()
 
 
+def load_frames(symbol: str, data_dir: str = "data") -> dict[str, pd.DataFrame]:
+    """data/{symbol}_{TF}.csv 를 읽는다. M5 외 TF 파일이 없으면 M5 에서 리샘플링한다."""
+    from pathlib import Path
+
+    d = Path(data_dir)
+    m5 = load_csv(str(d / f"{symbol}_M5.csv"))
+    frames = frames_from_m5(m5)
+    for tf in ("M15", "H1", "H4"):
+        p = d / f"{symbol}_{tf}.csv"
+        if p.exists():
+            frames[tf] = load_csv(str(p))
+    return frames
+
+
 def frames_from_m5(m5: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """M5 하나로 M15/H1/H4 를 만들어 4개 TF 세트를 구성."""
     return {"M5": m5, "M15": resample_ohlcv(m5, "M15"), "H1": resample_ohlcv(m5, "H1"), "H4": resample_ohlcv(m5, "H4")}
