@@ -27,6 +27,9 @@ class ReactionConfig:
     overextended_atr: float = 2.0   # EMA20 에서 2 ATR 이상 이격 = 추격 금지
     m5_ema: int = 9
     stop_buffer_atr: float = 0.2
+    min_stop_atr: float = 1.0       # 손절폭 하한 (M15 ATR 배수)
+    structure_exit: bool = True     # M15 스윙 이탈 시 EXIT
+    allowed_phases: tuple = ("aligned", "pullback", "emerging")
     reward_risk: float = 2.0
     min_confidence: float = 0.0
 
@@ -91,6 +94,9 @@ class ReactionSelector:
         if bias.direction == Trend.RANGE:
             return ReactionDecision(Reaction.WAIT, f"H4/H1 {bias.phase}: 방향 없음")
 
+        if bias.phase not in self.cfg.allowed_phases:
+            return ReactionDecision(Reaction.WAIT, f"{bias.phase} 국면 진입 제외")
+
         side = int(bias.direction)  # +1 long, -1 short
         sfx = "long" if side > 0 else "short"
         ext = float(row["M15_extension"]) * side
@@ -118,9 +124,9 @@ class ReactionSelector:
         entry = float(row["M5_close"])
         a = float(row["M15_atr"])
         if side > 0:
-            stop = float(min(row["M15_recent_low"], entry - a)) - self.cfg.stop_buffer_atr * a
+            stop = float(min(row["M15_recent_low"], entry - self.cfg.min_stop_atr * a)) - self.cfg.stop_buffer_atr * a
         else:
-            stop = float(max(row["M15_recent_high"], entry + a)) + self.cfg.stop_buffer_atr * a
+            stop = float(max(row["M15_recent_high"], entry + self.cfg.min_stop_atr * a)) + self.cfg.stop_buffer_atr * a
         target = entry + self.cfg.reward_risk * (entry - stop)
         reaction = Reaction.BUY if side > 0 else Reaction.SELL
         return ReactionDecision(
@@ -132,7 +138,7 @@ class ReactionSelector:
         if bias.direction == Trend(-position):
             return ReactionDecision(Reaction.EXIT, "H4/H1 추세가 포지션 반대로 전환")
         swing = row["M15_swing_low"] if position > 0 else row["M15_swing_high"]
-        if pd.notna(swing) and (row["M15_close"] - swing) * position < 0:
+        if self.cfg.structure_exit and pd.notna(swing) and (row["M15_close"] - swing) * position < 0:
             return ReactionDecision(Reaction.EXIT, "M15 구조 이탈 (스윙 돌파)")
         if bias.direction == Trend.RANGE and row["M5_bear_trigger" if position > 0 else "M5_bull_trigger"] > 0:
             return ReactionDecision(Reaction.EXIT, "추세 소멸 + M5 반대 트리거")

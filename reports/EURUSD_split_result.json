@@ -1,0 +1,53 @@
+{
+  "split": "2026-01-01",
+  "selected": {
+    "min_stop_atr": 1.5,
+    "structure_exit": true,
+    "allowed_phases": [
+      "aligned"
+    ],
+    "reward_risk": 2.0
+  },
+  "summary": {
+    "baseline IS": {
+      "trades": 1025.0,
+      "win_rate": 0.308,
+      "total_pips": -1025.3,
+      "avg_pips": -1.0,
+      "avg_R": -0.134,
+      "profit_factor": 0.85,
+      "max_dd_pips": 1270.6,
+      "avg_bars": 32.6
+    },
+    "selected IS": {
+      "trades": 394.0,
+      "win_rate": 0.312,
+      "total_pips": -324.2,
+      "avg_pips": -0.82,
+      "avg_R": -0.114,
+      "profit_factor": 0.89,
+      "max_dd_pips": 395.4,
+      "avg_bars": 34.8
+    },
+    "baseline OOS": {
+      "trades": 630.0,
+      "win_rate": 0.278,
+      "total_pips": -986.0,
+      "avg_pips": -1.57,
+      "avg_R": -0.159,
+      "profit_factor": 0.73,
+      "max_dd_pips": 1159.5,
+      "avg_bars": 32.5
+    },
+    "selected OOS": {
+      "trades": 270.0,
+      "win_rate": 0.281,
+      "total_pips": -463.2,
+      "avg_pips": -1.72,
+      "avg_R": -0.141,
+      "profit_factor": 0.73,
+      "max_dd_pips": 626.3,
+      "avg_bars": 36.5
+    }
+  }
+}

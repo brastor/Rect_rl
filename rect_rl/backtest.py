@@ -23,6 +23,8 @@ class BacktestConfig:
     point: float = 0.00001          # MT5 spread 컬럼 단위
     default_spread_pips: float = 1.0
     flip_direction: bool = False    # 진입 방향을 뒤집어 '추세 필터가 엣지가 있는가' 대조 실험
+    start: str | None = None        # 이 시각 이후 신호만 진입 (지표는 전체 이력으로 계산)
+    end: str | None = None          # 이 시각 이전 신호만 진입
 
 
 def run_backtest(frames: dict[str, pd.DataFrame], pipeline: MTFPipeline | None = None,
@@ -41,6 +43,8 @@ def run_backtest(frames: dict[str, pd.DataFrame], pipeline: MTFPipeline | None =
     # table 은 M5 종가 시각 인덱스, m5 는 시가 시각 → 같은 순서
     assert len(table) == len(m5) and (table.index - TIMEFRAMES["M5"] == m5.index).all()
 
+    start = pd.Timestamp(cfg.start) if cfg.start else None
+    end = pd.Timestamp(cfg.end) if cfg.end else None
     trades, pos = [], None
     for i, (t, row) in enumerate(table.iterrows()):
         close = row["M5_close"]
@@ -67,6 +71,8 @@ def run_backtest(frames: dict[str, pd.DataFrame], pipeline: MTFPipeline | None =
                 pos = None
             continue
 
+        if (start is not None and t < start) or (end is not None and t >= end):
+            continue
         bias, dec = pipe.decide(row, 0)
         if dec.reaction not in (Reaction.BUY, Reaction.SELL):
             continue
