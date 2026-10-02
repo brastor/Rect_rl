@@ -146,3 +146,18 @@ def test_oracle_teacher_beats_wait(frames):
     wait = rollout(env, lambda e, o: Reaction.WAIT, seed=2)
     oracle = rollout(env, lambda e, o: e.oracle_action(), seed=2)
     assert oracle["reward"] > wait["reward"]
+
+
+# --------------------------------------------------------------- backtest
+def test_backtest_trades_are_consistent(frames):
+    from rect_rl.backtest import BacktestConfig, run_backtest, summarize
+
+    tr = run_backtest(frames)
+    assert len(tr) > 0
+    assert (tr.exit_time > tr.entry_time).all()
+    stops = tr[tr.exit_reason == "stop"]
+    assert np.allclose(stops.R, -1.0)            # 손절 = -1R (스프레드 포함 기준가)
+    assert (tr[tr.exit_reason == "target"].R > 1.5).all()
+    assert summarize(tr)["trades"] == len(tr)
+    flip = run_backtest(frames, config=BacktestConfig(flip_direction=True))
+    assert len(flip) > 0 and (flip.side == -flip.signal_side).all()

@@ -64,7 +64,7 @@ git clone <repo> && cd Rect_rl && git checkout claude/youthful-sagan-6g1jir
 pip install -e .[mt5]
 python scripts/download_mt5.py --list EUR             # 브로커 심볼 이름 확인 (접미사 등)
 python scripts/download_mt5.py EURUSD --years 2 --push  # data/EURUSD_{M5,M15,H1,H4}.csv 저장 후 push
-python scripts/backtest.py --symbol EURUSD
+python scripts/run_real_backtest.py EURUSD       # pip 단위 거래 백테스트 (스프레드 반영)
 ```
 
 긴 기간을 받으려면 MT5 터미널에서 도구 > 옵션 > 차트 > '차트의 최대 바 수'를 Unlimited로 바꿔 두세요.

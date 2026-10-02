@@ -64,6 +64,11 @@ def main():
                     print(f"[실패] {sym} {tf}: {mt5.last_error()}")
                     continue
                 df = pd.DataFrame(rates)
+                # 아직 형성 중인 마지막 봉은 제외 (봉 시작 + 기간 > 서버 현재 시각)
+                tick = mt5.symbol_info_tick(sym)
+                if tick is not None:
+                    secs = {"M5": 300, "M15": 900, "H1": 3600, "H4": 14400}[tf]
+                    df = df[df["time"] + secs <= tick.time]
                 df["time"] = pd.to_datetime(df["time"], unit="s")  # 브로커 서버 시각
                 df = df.rename(columns={"tick_volume": "volume"})[["time", "open", "high", "low", "close", "volume", "spread"]]
                 path = DATA_DIR / f"{sym}_{tf}.csv"
