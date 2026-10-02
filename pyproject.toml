@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rect_rl"
+version = "0.1.0"
+description = "MT5 멀티 타임프레임(H4/H1 추세 + M15/M5 reaction) 트레이딩 의사결정 및 RL 환경"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "pandas>=2.0"]
+
+[project.optional-dependencies]
+mt5 = ["MetaTrader5"]
+rl = ["gymnasium>=0.29"]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["rect_rl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
