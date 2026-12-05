@@ -161,3 +161,17 @@ def test_backtest_trades_are_consistent(frames):
     assert summarize(tr)["trades"] == len(tr)
     flip = run_backtest(frames, config=BacktestConfig(flip_direction=True))
     assert len(flip) > 0 and (flip.side == -flip.signal_side).all()
+
+
+# --------------------------------------------------------------- diagnostics
+def test_first_touch_and_win_stats():
+    from rect_rl.diagnostics import first_touch, win_stats
+
+    close = np.array([1.0, 1.0, 1.0, 1.0])
+    high = np.array([1.0, 1.005, 1.02, 1.0])
+    low = np.array([1.0, 0.99, 1.0, 0.98])
+    res, bars = first_touch(high, low, close, np.array([0, 1, 3]), np.array([0.01, 0.01, 0.01]), 3)
+    assert res.tolist() == [-1, 1, 0] and bars[:2].tolist() == [1, 1]
+    df = pd.DataFrame({"win": [1, 0, 1, 1, np.nan], "day": [1, 1, 2, 2, 2]})
+    st = win_stats(df)
+    assert st["n"] == 4 and st["win"] == 0.75 and st["se"] > 0
