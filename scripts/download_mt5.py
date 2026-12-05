@@ -83,8 +83,13 @@ def main():
         subprocess.run(["git", "add", *map(str, saved)], cwd=repo, check=True)
         msg = f"Add MT5 data: {', '.join(args.symbols)} {' '.join(args.tfs)}"
         subprocess.run(["git", "commit", "-m", msg], cwd=repo, check=True)
-        subprocess.run(["git", "push"], cwd=repo, check=True)
-        print("push 완료")
+        # 원격이 앞서 있으면 push 가 거부되므로 먼저 rebase 로 받아온다
+        subprocess.run(["git", "pull", "--rebase"], cwd=repo, check=True)
+        r = subprocess.run(["git", "push"], cwd=repo)
+        if r.returncode != 0:
+            raise SystemExit("push 실패 — 위 git 메시지를 확인하세요. 파일은 data/ 에 저장되어 있습니다.")
+        print("push 완료:", subprocess.run(["git", "log", "--oneline", "-1"], cwd=repo,
+                                          capture_output=True, text=True).stdout.strip())
 
 
 if __name__ == "__main__":
